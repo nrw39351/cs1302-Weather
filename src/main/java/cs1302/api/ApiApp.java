@@ -39,6 +39,8 @@ import javafx.stage.Stage;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import cs1302.api.Countries;
+import cs1302.api.Country;
 
 
 
@@ -69,6 +71,20 @@ public class ApiApp extends Application {
     Label humidityLabel;
 
 
+    private static final String WEATHER_API = "https://api.open-meteo.com/v1/forecast?";
+
+    private static final String COUNTRIES_API = "https://restcountries.com/v3.1/translation";
+
+    /** HTTP client. */
+    public static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
+        .version(HttpClient.Version.HTTP_2)           // uses HTTP protocol version 2 where possible
+        .followRedirects(HttpClient.Redirect.NORMAL)  // always redirects, except from HTTPS to HTTP
+        .build();                                     // builds and returns a HttpClient object
+
+    /** Google {@code Gson} object for parsing JSON-formatted strings. */
+    public static Gson GSON = new GsonBuilder()
+        .setPrettyPrinting()                          // enable nice output when printing
+        .create();                                    // builds and returns a Gson object
 
 
 
@@ -147,8 +163,64 @@ public class ApiApp extends Application {
      * TBW.
      */
     public void searchAction() {
+        String term = URLEncoder.encode(countryInput.getText(), StandardCharsets.UTF_8);
+        String query = "/" + term + "?fields=capital,latlng";
+        String countriesUri = COUNTRIES_API + query;
+        countryApiSearch(countriesUri);
+
+    }
 
 
+    /**
+     * TBW.
+     * @param uri
+     */
+    public void countryApiSearch(String uri) {
+        try {
+            //build request
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(uri))
+                .build();
+            //Send request / recieve response
+            HttpResponse<String> response = HTTP_CLIENT
+                .send(request, BodyHandlers.ofString());
+            // ensure the request is okay
+            if (response.statusCode() != 200) {
+                throw new IOException(response.toString());
+            } //if
+
+            //get request body (the content we requested)
+            String jsonString = response.body();
+            System.out.println(uri);
+            System.out.println(jsonString.trim());
+            Country[] countries = GSON
+                .<Country[]>fromJson(jsonString, Country[].class);
+            //System.out.println(GSON.toJson(itunesResponse));
+            weatherApiSearch(countries);
+        } catch (IOException | InterruptedException e) {
+            //System.err.println(e);
+            //e.printStackTrace();
+            Alert alert = new Alert(AlertType.ERROR, "Something went wrong, try again.");
+            alert.showAndWait();
+        }
+
+
+    }
+
+    /**
+     * TBW.
+     * @param countries
+     */
+    public void weatherApiSearch(Country[] countries) {
+        if (countries == null || countries.length == 0) {
+            Alert alert = new Alert(AlertType.ERROR, "Something went wrong, try again.");
+            alert.showAndWait();
+        } else {
+            System.out.println("progress");
+            Country country = countries[0];
+            country
+
+        }
     }
 
 } // ApiApp
