@@ -9,6 +9,7 @@ import java.net.URLEncoder;
 import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
 import javafx.util.Duration;
+import java.text.DecimalFormat;
 
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
@@ -41,6 +42,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import cs1302.api.Countries;
 import cs1302.api.Country;
+import cs1302.api.WeatherResponse;
+import cs1302.api.CurrentWeather;
 
 
 
@@ -69,6 +72,12 @@ public class ApiApp extends Application {
     Label tempLabel;
     Label windLabel;
     Label humidityLabel;
+
+    //Extra vars
+    String capital;
+    double lat;
+    double lon;
+
 
 
     private static final String WEATHER_API = "https://api.open-meteo.com/v1/forecast?";
@@ -164,6 +173,7 @@ public class ApiApp extends Application {
      */
     public void searchAction() {
         String term = URLEncoder.encode(countryInput.getText(), StandardCharsets.UTF_8);
+        term = term.replace("+", "%20");
         String query = "/" + term + "?fields=capital,latlng";
         String countriesUri = COUNTRIES_API + query;
         countryApiSearch(countriesUri);
@@ -176,6 +186,65 @@ public class ApiApp extends Application {
      * @param uri
      */
     public void countryApiSearch(String uri) {
+        try {
+            System.out.println(uri);
+            //build request
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(uri))
+                .build();
+            //Send request / recieve response
+            HttpResponse<String> response = HTTP_CLIENT
+                .send(request, BodyHandlers.ofString());
+            // ensure the request is okay
+            if (response.statusCode() != 200) {
+                throw new IOException(response.toString());
+            } //if
+
+            //get request body (the content we requested)
+            String jsonString = response.body();
+            //System.out.println(uri);
+            System.out.println(jsonString.trim());
+            Country[] countries = GSON
+                .<Country[]>fromJson(jsonString, Country[].class);
+            //System.out.println(GSON.toJson(itunesResponse));
+            apiBridge(countries);
+        } catch (IOException | InterruptedException e) {
+            //System.err.println(e);
+            //e.printStackTrace();
+            Alert alert = new Alert(AlertType.ERROR, "Something went wrong, try again.");
+            alert.showAndWait();
+        }
+
+
+    }
+
+    /**
+     * TBW.
+     * @param countries
+     */
+    public void apiBridge(Country[] countries) {
+        if (countries == null || countries.length == 0) {
+            Alert alert = new Alert(AlertType.ERROR, "Something went wrong, try again.");
+            alert.showAndWait();
+        } else {
+            System.out.println("progress");
+            Country country = countries[0];
+            this.lat = country.latlng[0];
+            this.lon = country.latlng[1];
+            this.capital = country.capital[0];
+
+            String field = "latitude=" + lat + "&longitude=" + lon + "&current_weather=true";
+            String uri = WEATHER_API + field;
+
+            weatherApiSearch(uri);
+        }
+    }
+
+    /**
+     * TBW.
+     * @param uri
+     */
+    public void weatherApiSearch(String uri) {
         try {
             //build request
             HttpRequest request = HttpRequest.newBuilder()
@@ -193,34 +262,35 @@ public class ApiApp extends Application {
             String jsonString = response.body();
             System.out.println(uri);
             System.out.println(jsonString.trim());
-            Country[] countries = GSON
-                .<Country[]>fromJson(jsonString, Country[].class);
-            //System.out.println(GSON.toJson(itunesResponse));
-            weatherApiSearch(countries);
+            WeatherResponse weatherResponse = GSON
+                .fromJson(jsonString, WeatherResponse.class);
+            System.out.println(GSON.toJson(weatherResponse));
+            changeScene(weatherResponse);
+
         } catch (IOException | InterruptedException e) {
             //System.err.println(e);
             //e.printStackTrace();
             Alert alert = new Alert(AlertType.ERROR, "Something went wrong, try again.");
             alert.showAndWait();
         }
-
-
     }
 
     /**
      * TBW.
-     * @param countries
+     * @param weatherResponse
      */
-    public void weatherApiSearch(Country[] countries) {
-        if (countries == null || countries.length == 0) {
-            Alert alert = new Alert(AlertType.ERROR, "Something went wrong, try again.");
-            alert.showAndWait();
-        } else {
-            System.out.println("progress");
-            Country country = countries[0];
-            country
+    public void changeScene(WeatherResponse weatherResponse) {
+        CurrentWeather currentWeather = weatherResponse.currentWeather;
 
-        }
+        DecimalFormat df = new DecimalFormat("0.00");
+
+        countryLabel.setText("Country:    " + countryInput.getText());
+        capitalLabel.setText("Capital:    " + capital);
+        coordsLabel.setText("Coordinates: " + df.format(lat) + "/" + df.format(lon));
+        tempLabel.setText("Temperature:  " + currentWeather.temperature);
+        windLabel.setText("Windspeed:     " + currentWeather.windspeed);
+        humidityLabel.setText("Wind Direction: " + currentWeather.winddirection);
+
     }
 
 } // ApiApp
