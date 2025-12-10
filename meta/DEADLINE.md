@@ -14,7 +14,17 @@ Markdown is transformed into nice-looking HTML.
 
 > **Also, include the GitHub `https` URL to your repository.**
 
-TODO WRITE / REPLACE
+    > My application takes a user input for the name of a country and then outputs the
+    > current weather the capital of that country. The Open Meteo API that has the weather information
+    > uses latitude and longitude to determine the weather, which explains the use for the first api
+    > which is the RestCountries API. Since the RestCountries API might return more than one country
+    > associated with whatever the user typed into the input box, I have it set so that it always chooses the first
+    > one. For example if you type in United States, the capital and weather information will be for that of the US
+    > Virgin Islands. If you wanted the US we live in, you would type in United States of America. So in otherwords,
+    > you need to be specific with what you type in. The RestCountries and Open Meteo APIs are connected in a meaningful way because
+    > the RestCountries API gives me coordinates for the capital of the country the user searched for, and the Open Meteo gives the
+    > current weather for that capital city using the coordinates from the RestCountries API.
+https://github.com/nrw39351/cs1302-api-app.git
 
 ## Part 1.2: APIs
 
@@ -28,7 +38,7 @@ TODO WRITE / REPLACE
 ### API 1
 
 ```
-https://.../replace/me
+https://restcountries.com/v3.1/translation/canada?fields=capital,latlng
 ```
 
 > Replace this line with notes (if needed) or remove it (if not needed).
@@ -36,21 +46,24 @@ https://.../replace/me
 ### API 2
 
 ```
-https://../replace/me
+https://api.open-meteo.com/v1/forecast?latitude=60.0&longitude=-95.0&current_weather=true
 ```
 
-> Replace this line with notes (if needed) or remove it (if not needed).
+> This API depends on coordinates in order to find the current weather.
 
 ## Part 2: New
 
 > What is something new and/or exciting that you learned from working
 > on this project?
 
-TODO WRITE / REPLACE
+I learned how to parse APIs and am now inspired to do this on my personal projects.
 
 ## Part 3: Retrospect
 
 > If you could start the project over from scratch, what do
 > you think might do differently and why?
 
-TODO WRITE / REPLACE
+For starters I would start earlier. I also wish I set up the project so that I stored
+the different countries outputted by the restcountries API in an array and then gave the user
+the option to cycle through the different countries and their capitals, instead of making them,
+be specific with what they type in.

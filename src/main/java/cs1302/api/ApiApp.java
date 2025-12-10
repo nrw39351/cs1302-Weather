@@ -61,7 +61,7 @@ public class ApiApp extends Application {
     Button searchButton;
 
     //Country Info
-    HBox weatherSection;
+    VBox weatherSection;
     VBox countryInfo;
     Label countryLabel;
     Label capitalLabel;
@@ -133,7 +133,7 @@ public class ApiApp extends Application {
         searchBox = new HBox(countryInput, searchButton);
         countryInfo = new VBox(countryLabel, capitalLabel, coordsLabel);
         weatherInfo = new VBox(tempLabel, windLabel, humidityLabel);
-        weatherSection = new HBox(countryInfo, weatherInfo);
+        weatherSection = new VBox(countryInfo, weatherInfo);
 
     }
 
@@ -211,7 +211,8 @@ public class ApiApp extends Application {
         } catch (IOException | InterruptedException e) {
             //System.err.println(e);
             //e.printStackTrace();
-            Alert alert = new Alert(AlertType.ERROR, "Something went wrong, try again.");
+            Alert alert = new Alert(AlertType.ERROR,
+                "The country you typed in is not in the API, please try again");
             alert.showAndWait();
         }
 
@@ -270,7 +271,8 @@ public class ApiApp extends Application {
         } catch (IOException | InterruptedException e) {
             //System.err.println(e);
             //e.printStackTrace();
-            Alert alert = new Alert(AlertType.ERROR, "Something went wrong, try again.");
+            Alert alert = new Alert(AlertType.ERROR,
+                "The country you typed in is not in the API, please try again");
             alert.showAndWait();
         }
     }
