@@ -28,12 +28,12 @@ https://github.com/nrw39351/cs1302-api-app.git
 
 ## Part 1.2: APIs
 
-> For each RESTful JSON API that your app uses (at least two are required),
-> include an example URL for a typical request made by your app. If you
-> need to include additional notes (e.g., regarding API keys or rate
-> limits), then you can do that below the URL/URI. Placeholders for this
-> information are provided below. If your app uses more than two RESTful
-> JSON APIs, then include them with similar formatting.
+For each RESTful JSON API that your app uses (at least two are required),
+include an example URL for a typical request made by your app. If you
+need to include additional notes (e.g., regarding API keys or rate
+limits), then you can do that below the URL/URI. Placeholders for this
+information are provided below. If your app uses more than two RESTful
+JSON APIs, then include them with similar formatting.
 
 ### API 1
 
@@ -41,7 +41,7 @@ https://github.com/nrw39351/cs1302-api-app.git
 https://restcountries.com/v3.1/translation/canada?fields=capital,latlng
 ```
 
-> Replace this line with notes (if needed) or remove it (if not needed).
+
 
 ### API 2
 
