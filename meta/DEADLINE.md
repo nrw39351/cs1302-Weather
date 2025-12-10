@@ -41,7 +41,7 @@ https://github.com/nrw39351/cs1302-api-app.git
 https://restcountries.com/v3.1/translation/canada?fields=capital,latlng
 ```
 
-> Replace this line with notes (if needed) or remove it (if not needed).
+
 
 ### API 2
 

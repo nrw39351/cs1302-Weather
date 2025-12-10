@@ -10,7 +10,7 @@ import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
 import javafx.util.Duration;
 import java.text.DecimalFormat;
-
+import javafx.scene.layout.Priority;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.net.http.HttpRequest;
@@ -44,6 +44,8 @@ import cs1302.api.Countries;
 import cs1302.api.Country;
 import cs1302.api.WeatherResponse;
 import cs1302.api.CurrentWeather;
+import cs1302.api.CurrentWeatherUnits;
+import cs1302.api.Name;
 
 
 
@@ -74,6 +76,7 @@ public class ApiApp extends Application {
     Label humidityLabel;
 
     //Extra vars
+    String countryName;
     String capital;
     double lat;
     double lon;
@@ -135,6 +138,9 @@ public class ApiApp extends Application {
         weatherInfo = new VBox(tempLabel, windLabel, humidityLabel);
         weatherSection = new VBox(countryInfo, weatherInfo);
 
+        searchBox.setHgrow(countryInput, Priority.ALWAYS);
+        searchBox.setMaxWidth(Double.MAX_VALUE);
+
     }
 
     /** {@inheritDoc} */
@@ -169,12 +175,13 @@ public class ApiApp extends Application {
     } // start
 
     /**
-     * TBW.
+     * Main method for the search button action, calls the method to start
+     * the API searches.
      */
     public void searchAction() {
         String term = URLEncoder.encode(countryInput.getText(), StandardCharsets.UTF_8);
         term = term.replace("+", "%20");
-        String query = "/" + term + "?fields=capital,latlng";
+        String query = "/" + term + "?fields=name,capital,latlng";
         String countriesUri = COUNTRIES_API + query;
         countryApiSearch(countriesUri);
 
@@ -182,7 +189,7 @@ public class ApiApp extends Application {
 
 
     /**
-     * TBW.
+     * Searches the RestCountries API.
      * @param uri
      */
     public void countryApiSearch(String uri) {
@@ -220,7 +227,7 @@ public class ApiApp extends Application {
     }
 
     /**
-     * TBW.
+     * Bridge method between two API search methods for readability.
      * @param countries
      */
     public void apiBridge(Country[] countries) {
@@ -233,6 +240,7 @@ public class ApiApp extends Application {
             this.lat = country.latlng[0];
             this.lon = country.latlng[1];
             this.capital = country.capital[0];
+            this.countryName = country.name.common;
 
             String field = "latitude=" + lat + "&longitude=" + lon + "&current_weather=true";
             String uri = WEATHER_API + field;
@@ -242,7 +250,7 @@ public class ApiApp extends Application {
     }
 
     /**
-     * TBW.
+     * Searches the Open Meteo API.
      * @param uri
      */
     public void weatherApiSearch(String uri) {
@@ -278,20 +286,23 @@ public class ApiApp extends Application {
     }
 
     /**
-     * TBW.
+     * Changes all the scene components with the new input.
      * @param weatherResponse
      */
     public void changeScene(WeatherResponse weatherResponse) {
         CurrentWeather currentWeather = weatherResponse.currentWeather;
-
+        CurrentWeatherUnits weatherUnits = weatherResponse.currentWeatherUnits;
         DecimalFormat df = new DecimalFormat("0.00");
 
-        countryLabel.setText("Country:    " + countryInput.getText());
+        countryLabel.setText("Country:    " + countryName);
         capitalLabel.setText("Capital:    " + capital);
         coordsLabel.setText("Coordinates: " + df.format(lat) + "/" + df.format(lon));
-        tempLabel.setText("Temperature:  " + currentWeather.temperature);
-        windLabel.setText("Windspeed:     " + currentWeather.windspeed);
-        humidityLabel.setText("Wind Direction: " + currentWeather.winddirection);
+        tempLabel.setText("Temperature:  " + currentWeather.temperature +
+            " " + weatherUnits.temperature);
+        windLabel.setText("Windspeed:     " + currentWeather.windspeed +
+            " " + weatherUnits.windspeed);
+        humidityLabel.setText("Wind Direction: " + currentWeather.winddirection + "°");
+        stage.sizeToScene();
 
     }
 
